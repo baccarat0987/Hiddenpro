@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0c18">
+<title>NEXORA VISION | Baccarat Analytics</title>
+
+<!-- Clean URL script -->
+<script>
+    if (window.location.pathname.endsWith('.html')) {
+        const cleanUrl = window.location.pathname.replace('.html', '');
+        window.history.replaceState(null, '', cleanUrl);
+    }
+</script>
+
+<!-- Firebase Authentication & engine_20 Permission Check -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDHkhd7O2rJ2goNTCudeRUxQjrTFe2KoHc",
+        authDomain: "my-software-portal.firebaseapp.com",
+        projectId: "my-software-portal",
+        storageBucket: "my-software-portal.firebasestorage.app",
+        messagingSenderId: "1072405993700",
+        appId: "1:1072405993700:web:b66ca016c8de667d46f4f1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const REQUIRED_ENGINE_ID = "engine_20";
+
+    window.signOutUser = function () {
+        signOut(auth).then(() => {
+            window.location.href = "index.html";
+        }).catch(() => {
+            window.location.href = "index.html";
+        });
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            window.location.href = "index.html";
+            return;
+        }
+        try {
+            const userDoc = await getDoc(doc(db, "users", user.email.toLowerCase()));
+            const now = Date.now();
+            const userData = userDoc.data();
+            const isValid = userDoc.exists() &&
+                (userData.expiry === 'LIFETIME' || userData.expiry > now) &&
+                userData.allowedSoftware?.includes(REQUIRED_ENGINE_ID);
+
+            if (!isValid) {
+                alert("Access denied: you don't have permission for NEXORA VISION.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            // Reveal the app once auth + permission pass
+            const stage = document.getElementById('stage');
+            if (stage) stage.style.visibility = 'visible';
+        } catch (err) {
+            window.location.href = "index.html";
+        }
+    });
+</script>
+
+<!-- Security Blockers -->
+<script>
+    document.addEventListener('contextmenu', e => e.preventDefault());
+
+    document.onkeydown = function(e) {
+        if (
+            e.keyCode === 123 ||
+            (e.ctrlKey && e.shiftKey && [73, 74, 67].includes(e.keyCode)) ||
+            (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83)) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode === 85)
+        ) {
+            e.preventDefault();
+            return false;
+        }
+    };
+
+    setInterval(function() {
+        (function() { return false; }['constructor']('debugger')['call']());
+    }, 50);
+
+    if (typeof console !== "undefined") {
+        console.log = console.debug = console.info = console.warn = console.error = function() {};
+    }
+</script>
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+
+    /* ===== FRAMELESS / NO BACKGROUND / FULL SCREEN ===== */
+    html, body {
+        /* Background adapts to UI design color — dark navy/purple/cyan blend */
+        background: radial-gradient(ellipse at 25% 30%, rgba(25,18,50,0.95) 0%, rgba(10,12,28,0.98) 45%, rgba(6,9,22,1) 100%);
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
+    }
+
+    /* ===== STAGE — centers the fixed-size window ===== */
+    #stage {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+                 env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+        overflow: hidden;
+        visibility: hidden; /* revealed by auth gate */
+    }
+
+    .window {
+        position: relative;
+        width: 360px;
+        height: 640px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: transparent;
+        transform-origin: center center;
+        /* scale is fixed at 1 — no auto resize */
+        transform: scale(1);
+        flex-shrink: 0;
+    }
+
+    /* ===== GLASS BODY ===== */
+    .glass-body { position:absolute; inset:4px; border-radius:20px; overflow:hidden; }
+    .glass-base {
+        position:absolute; inset:0; border-radius:20px;
+        background:linear-gradient(135deg,
+            rgba(20,17,39,0.99) 0%,
+            rgba(12,17,34,0.72) 45%,
+            rgba(8,12,27,0.85) 100%);
+    }
+    .glow-purple {
+        position:absolute; left:-20%; top:-10%; width:100%; height:100%;
+        background:radial-gradient(ellipse at 23% 30%,
+            rgba(168,85,247,0.13) 0%,
+            rgba(139,92,246,0.07) 42%,
+            rgba(139,92,246,0) 100%);
+        pointer-events:none;
+    }
+    .glow-cyan {
+        position:absolute; right:-20%; bottom:-20%; width:90%; height:90%;
+        background:radial-gradient(ellipse at 92% 70%,
+            rgba(6,182,212,0.09) 0%,
+            rgba(37,99,235,0.05) 45%,
+            rgba(37,99,235,0) 100%);
+        pointer-events:none;
+    }
+    .sweep { position:absolute; inset:0; border-radius:20px; pointer-events:none; }
+    .reflection {
+        position:absolute; top:0; left:0; right:0; height:180px;
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.13) 0%,
+            rgba(255,255,255,0.06) 12%,
+            rgba(255,255,255,0.02) 48%,
+            rgba(255,255,255,0) 100%);
+        pointer-events:none;
+    }
+    .streak { position:absolute; inset:0; border-radius:20px; pointer-events:none; }
+    .glass-inner-border {
+        position:absolute; inset:0; border-radius:20px;
+        border:1px solid rgba(255,255,255,0.19); pointer-events:none;
+    }
+    .glass-bottom-shadow {
+        position:absolute; bottom:0; left:0; right:0; height:35px;
+        border-radius:0 0 20px 20px;
+        background:linear-gradient(to top, rgba(0,0,0,0.11), transparent);
+        pointer-events:none;
+    }
+    .rainbow-border {
+        position:absolute; inset:0; border-radius:20px; padding:1.45px;
+        background:conic-gradient(from 0deg,
+            #ff1744, #e11d8a, #a855f7, #5b21b6, #2563eb, #06b6d4, #ff1744);
+        -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite:xor;
+        mask-composite:exclude;
+        pointer-events:none;
+    }
+
+    /* ===== CONTENT ===== */
+    .content {
+        position:relative; z-index:10;
+        display:flex; flex-direction:column;
+        height:100%;
+        padding:10px 10px 8px;
+        gap:4px;
+    }
+
+    /* ===== TOP ROW ===== */
+    .top-row { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+    .tabs-container {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.13) 0%,
+            rgba(255,255,255,0.05) 45%,
+            rgba(10,12,25,0.16) 100%);
+        border:1px solid rgba(255,255,255,0.25);
+        border-top-color:rgba(255,255,255,0.37);
+        border-radius:12px; padding:2px;
+    }
+    .game-tab {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.22) 0%,
+            rgba(168,85,247,0.09) 100%);
+        color:#fff;
+        border:1px solid rgba(255,255,255,0.25);
+        border-radius:10px;
+        padding:3px 7px;
+        font-size:10px; font-weight:600;
+        white-space:nowrap;
+    }
+    .top-spacer { flex:1; }
+
+    /* ===== PANELS ===== */
+    .panel-box {
+        background:linear-gradient(135deg,
+            rgba(255,255,255,0.12) 0%,
+            rgba(168,85,247,0.07) 20%,
+            rgba(22,25,48,0.15) 60%,
+            rgba(6,10,25,0.19) 100%);
+        border:1px solid rgba(255,255,255,0.23);
+        border-top-color:rgba(255,255,255,0.37);
+        border-left-color:rgba(255,255,255,0.27);
+        border-radius:16px;
+        padding:10px;
+        flex-shrink:0;
+    }
+    .signal-title {
+        font-size:17px; font-weight:800;
+        color:#f8fafc;
+        transition:color 0.3s;
+    }
+    .signal-grid {
+        display:flex; gap:10px; align-items:center; margin-top:9px;
+    }
+
+    /* ===== GAUGE ===== */
+    .gauge-wrap {
+        width:98px; height:98px; flex-shrink:0; position:relative;
+    }
+    .gauge-svg { width:98px; height:98px; transform:rotate(-90deg); }
+    .gauge-text {
+        position:absolute; inset:0;
+        display:flex; flex-direction:column;
+        align-items:center; justify-content:center;
+        pointer-events:none;
+    }
+    .gauge-pct { font-size:15px; font-weight:800; color:#f8fafc; line-height:1; margin-top:2px; }
+    .gauge-label { font-size:7px; font-weight:700; color:#9aa0b8; letter-spacing:0.5px; margin-top:1px; }
+
+    /* ===== BARS ===== */
+    .bars-col { flex:1; display:flex; flex-direction:column; gap:7px; }
+    .bar-item { display:flex; flex-direction:column; gap:3px; }
+    .bar-top { display:flex; justify-content:space-between; align-items:center; }
+    .bar-name { font-size:11px; font-weight:600; color:#f8fafc; }
+    .bar-val { font-size:11px; font-weight:600; color:#f8fafc; }
+    .bar-track {
+        width:100%; max-width:212px; height:4px;
+        background:rgba(255,255,255,0.14);
+        border-radius:2px; overflow:hidden;
+    }
+    .bar-fill {
+        height:4px; border-radius:2px;
+        width:50%; min-width:4px;
+        transition:width 0.26s cubic-bezier(0.33,1,0.68,1);
+    }
+    .bar-fill.banker { background:#e05252; }
+    .bar-fill.player { background:#43a3e6; }
+
+    /* ===== READINESS ===== */
+    .ready-strip {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.11) 0%,
+            rgba(255,255,255,0.04) 50%,
+            rgba(5,10,25,0.18) 100%);
+        border:1px solid rgba(255,255,255,0.19);
+        border-top-color:rgba(255,255,255,0.3);
+        border-radius:11px;
+        padding:6px 8px;
+        display:flex; align-items:center; gap:6px;
+        margin-top:9px;
+    }
+    .r-icon {
+        width:20px; height:20px;
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.18) 0%,
+            rgba(168,85,247,0.08) 100%);
+        border:1px solid rgba(255,255,255,0.25);
+        border-radius:6px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:10px; flex-shrink:0;
+    }
+    .r-text-col { flex:1; display:flex; flex-direction:column; gap:1px; min-width:0; }
+    .r-title {
+        font-size:10px; font-weight:800; color:#f8fafc;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .r-sub {
+        font-size:9px; font-weight:700; color:#38bdf8;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .rec-pill {
+        background:linear-gradient(90deg,#ff1744,#a855f7,#2563eb);
+        color:#fff;
+        border:1px solid rgba(255,255,255,0.31);
+        border-radius:4px;
+        padding:2px 5px;
+        font-size:7.5px; font-weight:800;
+        display:none; white-space:nowrap;
+    }
+    .r-counter { font-size:10px; font-weight:700; color:#9aa0b8; white-space:nowrap; }
+
+    /* ===== BRANDING ===== */
+    .brand-row {
+        display:flex; align-items:center; justify-content:center;
+        gap:9px; padding:2px 0; flex-shrink:0;
+    }
+    .nexora-logo {
+        width:52px; height:52px; flex-shrink:0;
+        border-radius:13px; position:relative; overflow:hidden;
+        background:linear-gradient(135deg,#160b32,#35105d 45%,#6b174f);
+    }
+    .nexora-logo svg { position:absolute; inset:0; width:100%; height:100%; }
+    .brand-text-col { display:flex; flex-direction:column; gap:1px; }
+    .nexora-title {
+        font-size:21px; font-weight:900; color:#f0f9ff;
+        letter-spacing:0px; line-height:1.1;
+        white-space:nowrap;
+    }
+    .nexora-subtitle {
+        font-size:7px; font-weight:800; color:#b7c5d8;
+        letter-spacing:1.5px; white-space:nowrap;
+    }
+
+    /* ===== HISTORY ===== */
+    .history-panel { flex:1; display:flex; flex-direction:column; min-height:0; }
+    .ai-top { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+    .ai-label { font-size:10.5px; font-weight:800; color:#e2e8f0; }
+    .ai-top-spacer { flex:1; }
+    .ai-btn {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.15) 0%,
+            rgba(255,255,255,0.04) 100%);
+        border:1px solid rgba(255,255,255,0.22);
+        border-top-color:rgba(255,255,255,0.35);
+        border-radius:7px;
+        color:#e2e8f0;
+        font-size:10px; font-weight:600;
+        padding:2px 8px;
+        cursor:pointer;
+        transition:all 0.15s;
+    }
+    .ai-btn:hover {
+        background:rgba(168,85,247,0.22);
+        border-color:rgba(255,255,255,0.4);
+        color:#fff;
+    }
+
+    /* ===== BEAD BOARD ===== */
+    .bead-board {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.09) 0%,
+            rgba(255,255,255,0.04) 15%,
+            rgba(5,8,22,0.22) 100%);
+        border:1px solid rgba(255,255,255,0.2);
+        border-top-color:rgba(255,255,255,0.31);
+        border-radius:10px;
+        padding:4px;
+        height:148px;
+        position:relative;
+        flex-shrink:0;
+        overflow:hidden;
+    }
+    .bead-grid {
+        display:grid;
+        grid-template-columns:repeat(10, 22px);
+        grid-auto-rows:22px;
+        gap:2px;
+        align-content:start;
+        justify-content:start;
+    }
+    .bead {
+        width:22px; height:22px;
+        border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:9.5px; font-weight:800; color:#fff;
+        flex-shrink:0;
+        box-sizing:border-box;
+    }
+    .bead.B { background:#e05252; border:1px solid rgba(255,255,255,0.25); }
+    .bead.P { background:#43a3e6; border:1px solid rgba(255,255,255,0.25); }
+    .bead.T { background:#26b872; border:1px solid rgba(255,255,255,0.25); }
+    .bead.newest { border:2px solid #ffffff; }
+    .empty-label {
+        position:absolute; inset:0;
+        display:flex; align-items:center; justify-content:center;
+        color:#9aa0b8; font-size:10.5px;
+        pointer-events:none;
+    }
+
+    /* ===== BOTTOM ===== */
+    .bottom-controls {
+        flex-shrink:0;
+        display:flex; justify-content:center;
+        padding-top:2px;
+    }
+    .btns-container {
+        background:linear-gradient(to bottom,
+            rgba(255,255,255,0.14) 0%,
+            rgba(255,255,255,0.05) 35%,
+            rgba(7,10,24,0.23) 100%);
+        border:1px solid rgba(255,255,255,0.25);
+        border-top-color:rgba(255,255,255,0.39);
+        border-radius:12px;
+        padding:6px;
+        display:flex; gap:6px;
+        box-shadow:0 3px 14px rgba(0,0,0,0.35);
+    }
+    .btn-p, .btn-b {
+        width:110px;
+        padding:8px 4px;
+        border-radius:9px;
+        font-size:11px; font-weight:900;
+        cursor:pointer;
+        transition:all 0.12s;
+        text-align:center;
+        border:1px solid;
+    }
+    .btn-p {
+        background:linear-gradient(to bottom,
+            rgba(67,163,230,0.31) 0%,
+            rgba(67,163,230,0.16) 45%,
+            rgba(20,55,105,0.25) 100%);
+        color:#9bd5ff;
+        border-color:rgba(100,190,255,0.61);
+        border-top-color:rgba(190,230,255,0.71);
+    }
+    .btn-p:hover {
+        background:linear-gradient(to bottom,
+            rgba(75,180,255,0.49) 0%,
+            rgba(25,85,160,0.35) 100%);
+        border-color:rgba(190,230,255,0.86);
+        color:#fff;
+    }
+    .btn-b {
+        background:linear-gradient(to bottom,
+            rgba(224,82,82,0.31) 0%,
+            rgba(224,82,82,0.16) 45%,
+            rgba(80,20,35,0.25) 100%);
+        color:#ff9a9a;
+        border-color:rgba(255,120,120,0.61);
+        border-top-color:rgba(255,190,190,0.71);
+    }
+    .btn-b:hover {
+        background:linear-gradient(to bottom,
+            rgba(255,100,100,0.49) 0%,
+            rgba(150,35,55,0.35) 100%);
+        border-color:rgba(255,200,200,0.86);
+        color:#fff;
+    }
+    .btn-p:active, .btn-b:active { padding-top:9px; padding-bottom:7px; }
+
+    /* ===== DRAG ===== */
+    .drag-handle {
+        position:absolute; inset:0; z-index:5;
+    }
+    .content { pointer-events:none; }
+    .content * { pointer-events:auto; }
+    .gauge-wrap, .gauge-wrap * { pointer-events:none !important; }
+    .empty-label { pointer-events:none !important; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+    <!-- EXIT / Sign out -->
+    <button onclick="window.signOutUser()" style="
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        z-index: 2000;
+        background: rgba(0,0,0,0.7);
+        color: #db2777;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-weight: 700;
+        font-size: 11px;
+        border: 1px solid rgba(219,39,119,0.5);
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        transition: 0.2s;
+    " onmouseover="this.style.background='#db2777';this.style.color='#fff';this.style.boxShadow='0 0 12px #db2777';"
+       onmouseout="this.style.background='rgba(0,0,0,0.7)';this.style.color='#db2777';this.style.boxShadow='none';">
+        ✕ EXIT
+    </button>
+
+    <div class="window" id="window">
+        <div class="drag-handle" id="dragHandle"></div>
+
+        <div class="glass-body">
+            <div class="glass-base"></div>
+            <div class="glow-purple"></div>
+            <div class="glow-cyan"></div>
+            <div class="sweep" id="sweep"></div>
+            <div class="reflection"></div>
+            <div class="streak" id="streak"></div>
+            <div class="glass-bottom-shadow"></div>
+            <div class="glass-inner-border"></div>
+            <div class="rainbow-border" id="rainbowBorder"></div>
+        </div>
+
+        <div class="content">
+
+            <div class="top-row">
+                <div class="tabs-container">
+                    <div class="game-tab">Baccarat Advance Model</div>
+                </div>
+                <div class="top-spacer"></div>
+            </div>
+
+            <div class="panel-box">
+                <div class="signal-title" id="signalTitle">WAIT</div>
+
+                <div class="signal-grid">
+                    <div class="gauge-wrap">
+                        <svg class="gauge-svg" viewBox="0 0 98 98">
+                            <defs>
+                                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff1744"/>
+                                    <stop offset="25%" stop-color="#e11d8a"/>
+                                    <stop offset="50%" stop-color="#a855f7"/>
+                                    <stop offset="75%" stop-color="#2563eb"/>
+                                    <stop offset="100%" stop-color="#06b6d4"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="49" cy="49" r="39" fill="none"
+                                    stroke="rgba(255,255,255,0.11)" stroke-width="8"/>
+                            <circle id="gaugeProgress" cx="49" cy="49" r="39"
+                                    fill="none" stroke="url(#gaugeGrad)" stroke-width="8"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="245.04"
+                                    stroke-dashoffset="245.04"
+                                    transform="rotate(-90 49 49)"/>
+                        </svg>
+                        <div class="gauge-text">
+                            <div class="gauge-pct" id="gaugePct">WAIT</div>
+                            <div class="gauge-label" id="gaugeLabel" style="display:none;">PATTERN</div>
+                        </div>
+                    </div>
+
+                    <div class="bars-col">
+                        <div class="bar-item">
+                            <div class="bar-top">
+                                <span class="bar-name">Banker</span>
+                                <span class="bar-val" id="barBVal">50%</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill banker" id="barBFill"></div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar-top">
+                                <span class="bar-name">Player</span>
+                                <span class="bar-val" id="barPVal">50%</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill player" id="barPFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ready-strip">
+                    <div class="r-icon" id="rIcon">⏱</div>
+                    <div class="r-text-col">
+                        <div class="r-title" id="rTitle">PATTERN READINESS</div>
+                        <div class="r-sub" id="rSub">WAITING FOR RESULTS</div>
+                    </div>
+                    <div class="rec-pill" id="recPill">RECORD BREAKING</div>
+                    <div class="r-counter" id="rCounter">0 / 7</div>
+                </div>
+            </div>
+
+            <div class="brand-row">
+                <div class="nexora-logo" id="nexoraLogo">
+                    <svg viewBox="0 0 52 52">
+                        <defs>
+                            <linearGradient id="spadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="22%" stop-color="#f0b7ff"/>
+                                <stop offset="50%" stop-color="#c084fc"/>
+                                <stop offset="78%" stop-color="#e879f9"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                            <radialGradient id="logoGlowGrad" cx="50%" cy="45%" r="60%">
+                                <stop offset="0%" stop-color="rgba(190,70,255,0.37)"/>
+                                <stop offset="55%" stop-color="rgba(130,35,190,0.18)"/>
+                                <stop offset="100%" stop-color="rgba(20,5,40,0)"/>
+                            </radialGradient>
+                        </defs>
+                        <rect x="3" y="3" width="46" height="46" rx="13" fill="url(#logoGlowGrad)"/>
+                        <rect x="5" y="5" width="42" height="42" rx="11"
+                              fill="none" stroke="rgba(255,180,255,0.33)" stroke-width="0.7"/>
+                        <g transform="translate(26,26.5)">
+                            <path d="M0,-16 C4,-10 14,-4 14,3 C14,10 7,12 2,8 L0,15 L-2,8 C-7,12 -14,10 -14,3 C-14,-4 -4,-10 0,-16 Z"
+                                  fill="rgba(0,0,0,0.43)" transform="translate(0,1.5)"/>
+                            <path d="M0,-16 C4,-10 14,-4 14,3 C14,10 7,12 2,8 L0,15 L-2,8 C-7,12 -14,10 -14,3 C-14,-4 -4,-10 0,-16 Z"
+                                  fill="url(#spadeGrad)" stroke="rgba(245,208,254,0.8)" stroke-width="0.8"/>
+                            <path d="M-5,-9 C-1,-14 5,-10 8,-5 C3,-7 -1,-4 -5,-1 Z"
+                                  fill="rgba(255,255,255,0.67)"/>
+                        </g>
+                        <circle id="orbitDot" cx="26" cy="6.5" r="3" fill="#a855f7"/>
+                        <circle cx="26" cy="6.5" r="1.1" fill="#ffffff"/>
+                    </svg>
+                </div>
+                <div class="brand-text-col">
+                    <div class="nexora-title" id="nexoraTitle">NEXORA VISION</div>
+                    <div class="nexora-subtitle">ADVANCED BACCARAT ANALYTICS</div>
+                </div>
+            </div>
+
+            <div class="panel-box history-panel">
+                <div class="ai-top">
+                    <span class="ai-label">HISTORY</span>
+                    <span class="ai-top-spacer"></span>
+                    <button class="ai-btn" id="btnUndo">Undo</button>
+                    <button class="ai-btn" id="btnClear">Clear</button>
+                </div>
+                <div class="bead-board">
+                    <div class="bead-grid" id="beadGrid"></div>
+                    <div class="empty-label" id="emptyLabel">⊕ Add the latest Baccarat result</div>
+                </div>
+            </div>
+
+            <div class="bottom-controls">
+                <div class="btns-container">
+                    <button class="btn-p" id="btnP">P&nbsp;&nbsp;Player</button>
+                    <button class="btn-b" id="btnB">B&nbsp;&nbsp;Banker</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// FIXED SIZE — no auto-resize, window stays centered
+// ============================================================
+const stage = document.getElementById('stage');
+const winEl = document.getElementById('window');
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const MIN_ENTRIES = 7;
+const PREDICT_WINDOW = 7;
+const MIN_PATTERN_LEN = 2;
+const MIN_CONFIDENCE = 73.5;
+const MAX_CONFIDENCE = 93.7;
+const MIN_PATTERN_MATCHES = 2;
+const MIN_OUTCOME_RATIO = 0.60;
+const BEAD_ROWS = 6;
+const BEAD_MAX_COLS = 10;
+
+// ============================================================
+// STATE (with localStorage persistence)
+// ============================================================
+let entries = JSON.parse(localStorage.getItem('nexora_entries')) || []; // newest-first
+
+// ============================================================
+// PREDICTION ENGINE
+// ============================================================
+function isStreakPattern(pattern) {
+    return pattern.length >= 2 && [...pattern].every(c => c === pattern[0]);
+}
+function isAlternatingPattern(pattern) {
+    return pattern.length >= 3 &&
+        [...pattern].every(c => c === 'P' || c === 'B') &&
+        [...pattern].every((c, i) => i === 0 || c !== pattern[i - 1]);
+}
+function emptyResult(reason) {
+    return {
+        prediction:null, confidence:null, matchLength:0,
+        matchedPattern:null, matchCount:0,
+        playerCount:0, bankerCount:0,
+        outcomeRatio:0, reason:reason
+    };
+}
+function makePrediction(history) {
+    const full = [...history];
+    if (full.length < MIN_ENTRIES) return emptyResult("INSUFFICIENT_HISTORY");
+
+    const recent = full.slice(-PREDICT_WINDOW);
+    const currentStart = full.length - recent.length;
+    const latestThree = recent.slice(-3).join('');
+
+    if (isAlternatingPattern(latestThree)) {
+        const suffix = latestThree;
+        const length = 3;
+        let playerMatches = 0, bankerMatches = 0;
+
+        for (let i = 0; i < currentStart; i++) {
+            const nextIndex = i + length;
+            if (nextIndex >= currentStart) continue;
+            const chunk = full.slice(i, i + length).join('');
+            if (chunk !== suffix) continue;
+            const nextResult = full[nextIndex];
+            if (nextResult === 'P') playerMatches++;
+            else if (nextResult === 'B') bankerMatches++;
+        }
+        const totalMatches = playerMatches + bankerMatches;
+        if (totalMatches < MIN_PATTERN_MATCHES) return emptyResult("ALTERNATING_NEEDS_EVIDENCE");
+
+        let predictedResult, winningCount;
+        if (playerMatches > bankerMatches) { predictedResult='P'; winningCount=playerMatches; }
+        else if (bankerMatches > playerMatches) { predictedResult='B'; winningCount=bankerMatches; }
+        else return emptyResult("ALTERNATING_NEEDS_EVIDENCE");
+
+        const outcomeRatio = winningCount / totalMatches;
+        if (outcomeRatio < MIN_OUTCOME_RATIO) return emptyResult("ALTERNATING_NEEDS_EVIDENCE");
+
+        const prediction = predictedResult === 'P' ? "Player" : "Banker";
+        const consistencyScore = outcomeRatio;
+        const sampleScore = Math.min(totalMatches / 5.0, 1.0);
+        const combinedScore = consistencyScore * 0.65 + sampleScore * 0.35;
+        const confidence = MIN_CONFIDENCE + combinedScore * (MAX_CONFIDENCE - MIN_CONFIDENCE);
+
+        return {
+            prediction, confidence, matchLength:length, matchedPattern:suffix,
+            matchCount:totalMatches, playerCount:playerMatches, bankerCount:bankerMatches,
+            outcomeRatio, reason:"LEARNED_ALTERNATING_PATTERN"
+        };
+    }
+
+    for (let length = Math.min(PREDICT_WINDOW, recent.length); length >= MIN_PATTERN_LEN; length--) {
+        const suffix = recent.slice(-length).join('');
+        if (isStreakPattern(suffix)) continue;
+
+        let playerMatches = 0, bankerMatches = 0;
+        for (let i = 0; i < currentStart; i++) {
+            const chunk = full.slice(i, i + length).join('');
+            if (chunk !== suffix) continue;
+            if (isStreakPattern(chunk)) continue;
+            const nextIndex = i + length;
+            if (nextIndex >= full.length) continue;
+            const nextResult = full[nextIndex];
+            if (nextResult === 'P') playerMatches++;
+            else if (nextResult === 'B') bankerMatches++;
+        }
+        const totalMatches = playerMatches + bankerMatches;
+        if (totalMatches < MIN_PATTERN_MATCHES) continue;
+
+        let predictedResult, winningCount;
+        if (playerMatches > bankerMatches) { predictedResult='P'; winningCount=playerMatches; }
+        else if (bankerMatches > playerMatches) { predictedResult='B'; winningCount=bankerMatches; }
+        else continue;
+
+        const outcomeRatio = winningCount / totalMatches;
+        if (outcomeRatio < MIN_OUTCOME_RATIO) continue;
+
+        const prediction = predictedResult === 'P' ? "Player" : "Banker";
+        const consistencyScore = outcomeRatio;
+        const sampleScore = Math.min(totalMatches / 5.0, 1.0);
+        const combinedScore = consistencyScore * 0.65 + sampleScore * 0.35;
+        const confidence = MIN_CONFIDENCE + combinedScore * (MAX_CONFIDENCE - MIN_CONFIDENCE);
+
+        return {
+            prediction, confidence, matchLength:length, matchedPattern:suffix,
+            matchCount:totalMatches, playerCount:playerMatches, bankerCount:bankerMatches,
+            outcomeRatio, reason:"LEARNED_PATTERN"
+        };
+    }
+    return emptyResult("NO_VALID_PATTERN");
+}
+
+function computeModel() {
+    const chronological = [...entries].reverse();
+    const n = chronological.length;
+    const result = makePrediction(chronological);
+
+    if (result.reason === "INSUFFICIENT_HISTORY") {
+        return {
+            title:"WAIT", color:"#f8fafc", pct:0, b:50, p:50,
+            rTitle:"PATTERN READINESS",
+            rSub:`NEED 7 RESULTS · ${n}/7`,
+            rColor:"#38bdf8", icon:"⏱",
+            showRec:false, showCnt:true
+        };
+    }
+    if (result.prediction === null) {
+        return {
+            title:"WAIT", color:"#f8fafc", pct:0, b:50, p:50,
+            rTitle:"LEARNING PATTERNS",
+            rSub:"WAIT · NOT ENOUGH MATCH EVIDENCE",
+            rColor:"#9aa0b8", icon:"⌛",
+            showRec:false, showCnt:true
+        };
+    }
+    const confidence = parseFloat(result.confidence);
+    let bPct, pPct, title, color;
+    if (result.prediction === "Banker") {
+        bPct = confidence; pPct = 100 - confidence;
+        title = "Banker"; color = "#f87171";
+    } else {
+        pPct = confidence; bPct = 100 - confidence;
+        title = "Player"; color = "#60a5fa";
+    }
+    return {
+        title, color, pct:confidence, b:bPct, p:pPct,
+        rTitle:`LEARNED PATTERN · ${result.matchLength}`,
+        rSub:`${result.matchedPattern} → ${result.prediction} · MATCHES ${result.matchCount} (P${result.playerCount}/B${result.bankerCount})`,
+        rColor:"#4ade80", icon:"✓",
+        showRec:false, showCnt:true
+    };
+}
+
+// ============================================================
+// DOM REFS
+// ============================================================
+const signalTitle = document.getElementById('signalTitle');
+const gaugeProgress = document.getElementById('gaugeProgress');
+const gaugePct = document.getElementById('gaugePct');
+const gaugeLabel = document.getElementById('gaugeLabel');
+const barBVal = document.getElementById('barBVal');
+const barPVal = document.getElementById('barPVal');
+const barBFill = document.getElementById('barBFill');
+const barPFill = document.getElementById('barPFill');
+const rIcon = document.getElementById('rIcon');
+const rTitle = document.getElementById('rTitle');
+const rSub = document.getElementById('rSub');
+const recPill = document.getElementById('recPill');
+const rCounter = document.getElementById('rCounter');
+const beadGrid = document.getElementById('beadGrid');
+const emptyLabel = document.getElementById('emptyLabel');
+const btnUndo = document.getElementById('btnUndo');
+const btnClear = document.getElementById('btnClear');
+const btnP = document.getElementById('btnP');
+const btnB = document.getElementById('btnB');
+const dragHandle = document.getElementById('dragHandle');
+const sweepEl = document.getElementById('sweep');
+const streakEl = document.getElementById('streak');
+const rainbowEl = document.getElementById('rainbowBorder');
+const nexoraLogo = document.getElementById('nexoraLogo');
+const nexoraTitle = document.getElementById('nexoraTitle');
+const orbitDot = document.getElementById('orbitDot');
+
+// ============================================================
+// ANIMATION — setInterval exactly like PyQt QTimer
+// ============================================================
+let phase = 0.0;
+let logoPhase = 0.0;
+const BRAND_PALETTE = ['#ff1744','#e11d8a','#a855f7','#5b21b6','#2563eb','#06b6d4'];
+
+setInterval(() => {
+    phase = (phase + 0.0045) % 1.0;
+
+    sweepEl.style.background = `linear-gradient(120deg,
+        rgba(255,23,68,0) 0%,
+        rgba(255,23,68,0.05) 20%,
+        rgba(225,29,138,0.07) 34%,
+        rgba(168,85,247,0.09) 49%,
+        rgba(37,99,235,0.07) 66%,
+        rgba(6,182,212,0.05) 80%,
+        rgba(6,182,212,0) 100%)`;
+
+    streakEl.style.background = `linear-gradient(105deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.01) 45%,
+        rgba(255,255,255,0.05) 50%,
+        rgba(255,255,255,0.01) 55%,
+        rgba(255,255,255,0) 100%)`;
+
+    rainbowEl.style.filter = `hue-rotate(${phase * 360}deg)`;
+
+    const orbitRect = {x:4.5, y:4.5, w:43, h:43, r:12};
+    const pt = pointAtPercentRoundedRect(orbitRect, phase);
+    orbitDot.setAttribute('cx', pt.x);
+    orbitDot.setAttribute('cy', pt.y);
+}, 30);
+
+setInterval(() => {
+    logoPhase = (logoPhase + 0.0035) % 1.0;
+    const pos = logoPhase * BRAND_PALETTE.length;
+    const i = Math.floor(pos) % BRAND_PALETTE.length;
+    const j = (i + 1) % BRAND_PALETTE.length;
+    const t = pos - Math.floor(pos);
+    const a = hexToRgb(BRAND_PALETTE[i]);
+    const b = hexToRgb(BRAND_PALETTE[j]);
+    const rr = Math.round(a.r + (b.r - a.r) * t);
+    const gg = Math.round(a.g + (b.g - a.g) * t);
+    const bb = Math.round(a.b + (b.b - a.b) * t);
+    nexoraLogo.style.boxShadow = `0 0 25px rgba(${rr},${gg},${bb},0.65)`;
+    nexoraTitle.style.textShadow = `0 0 13px rgba(${rr},${gg},${bb},0.55)`;
+}, 20);
+
+function hexToRgb(hex) {
+    const c = hex.replace('#','');
+    return { r:parseInt(c.substring(0,2),16), g:parseInt(c.substring(2,4),16), b:parseInt(c.substring(4,6),16) };
+}
+
+function pointAtPercentRoundedRect(r, pct) {
+    const {x, y, w, h, r: rad} = r;
+    const straightTop = w - 2*rad;
+    const straightRight = h - 2*rad;
+    const straightBottom = w - 2*rad;
+    const straightLeft = h - 2*rad;
+    const arc = Math.PI * rad / 2;
+    const perimeter = straightTop + straightRight + straightBottom + straightLeft + 4*arc;
+    let d = pct * perimeter;
+
+    if (d < straightTop) return {x: x + rad + d, y: y};
+    d -= straightTop;
+    if (d < arc) {
+        const a = Math.PI/2 - d/arc * Math.PI/2;
+        return {x: x + w - rad + rad*Math.cos(a), y: y + rad - rad*Math.sin(a)};
+    }
+    d -= arc;
+    if (d < straightRight) return {x: x + w, y: y + rad + d};
+    d -= straightRight;
+    if (d < arc) {
+        const a = -d/arc * Math.PI/2;
+        return {x: x + w - rad + rad*Math.cos(a), y: y + h - rad + rad*Math.sin(a)};
+    }
+    d -= arc;
+    if (d < straightBottom) return {x: x + w - rad - d, y: y + h};
+    d -= straightBottom;
+    if (d < arc) {
+        const a = Math.PI + d/arc * Math.PI/2;
+        return {x: x + rad + rad*Math.cos(a), y: y + h - rad + rad*Math.sin(a)};
+    }
+    d -= arc;
+    if (d < straightLeft) return {x: x, y: y + h - rad - d};
+    d -= straightLeft;
+    const a = Math.PI*1.5 + d/arc * Math.PI/2;
+    return {x: x + rad + rad*Math.cos(a), y: y + rad + rad*Math.sin(a)};
+}
+
+// ============================================================
+// GAUGE ANIMATION
+// ============================================================
+let gaugeDisplayPct = 0;
+let gaugeTargetPct = 0;
+let gaugeRaf = null;
+const CIRCUMFERENCE = 2 * Math.PI * 39;
+
+function animateGauge(target) {
+    gaugeTargetPct = Math.max(0, Math.min(100, target));
+    if (gaugeRaf) cancelAnimationFrame(gaugeRaf);
+    const start = gaugeDisplayPct;
+    const diff = gaugeTargetPct - start;
+    const startTime = performance.now();
+    const duration = 260;
+
+    function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        gaugeDisplayPct = start + diff * eased;
+        const offset = CIRCUMFERENCE - (gaugeDisplayPct / 100) * CIRCUMFERENCE;
+        gaugeProgress.setAttribute('stroke-dashoffset', offset);
+        if (t < 1) gaugeRaf = requestAnimationFrame(step);
+        else { gaugeDisplayPct = gaugeTargetPct; gaugeRaf = null; }
+    }
+    gaugeRaf = requestAnimationFrame(step);
+}
+
+// ============================================================
+// BAR ANIMATION
+// ============================================================
+const barAnimState = {
+    b: { from: 50, to: 50, start: 0, raf: null, el: barBFill, valEl: barBVal },
+    p: { from: 50, to: 50, start: 0, raf: null, el: barPFill, valEl: barPVal }
+};
+function animateBar(key, targetPct) {
+    const s = barAnimState[key];
+    const from = s.to;
+    const to = Math.max(0, Math.min(100, targetPct));
+    if (Math.abs(from - to) < 0.05) {
+        s.el.style.width = Math.max(4, (to/100)*212) + 'px';
+        s.valEl.textContent = `${Math.round(to)}%`;
+        return;
+    }
+    if (s.raf) cancelAnimationFrame(s.raf);
+    const startTime = performance.now();
+    const duration = 260;
+
+    function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const v = from + (to - from) * eased;
+        s.el.style.width = Math.max(4, (v/100)*212) + 'px';
+        s.valEl.textContent = `${Math.round(v)}%`;
+        if (t < 1) s.raf = requestAnimationFrame(step);
+        else { s.to = to; s.raf = null; }
+    }
+    s.to = to;
+    s.raf = requestAnimationFrame(step);
+}
+
+// ============================================================
+// BEAD ANIMATION
+// ============================================================
+function outBack(t) {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function createBead(code, isNewest) {
+    const bead = document.createElement('div');
+    bead.className = `bead ${code}${isNewest ? ' newest' : ''}`;
+    bead.textContent = code;
+    bead.style.transform = 'scale(0)';
+    const startTime = performance.now();
+    const duration = 240;
+    function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const s = outBack(t);
+        bead.style.transform = `scale(${s})`;
+        if (t < 1) requestAnimationFrame(step);
+        else bead.style.transform = 'scale(1)';
+    }
+    requestAnimationFrame(step);
+    return bead;
+}
+
+// ============================================================
+// UI UPDATE
+// ============================================================
+function updateUI() {
+    const m = computeModel();
+
+    signalTitle.textContent = m.title;
+    signalTitle.style.color = m.color;
+
+    animateGauge(m.pct);
+
+    if (m.pct === 0) {
+        gaugePct.textContent = 'WAIT';
+        gaugePct.style.fontSize = '11px';
+        gaugePct.style.fontWeight = '800';
+        gaugeLabel.style.display = 'none';
+    } else {
+        gaugePct.textContent = Math.round(m.pct) + '%';
+        gaugePct.style.fontSize = '15px';
+        gaugePct.style.fontWeight = '800';
+        gaugeLabel.style.display = 'block';
+    }
+
+    animateBar('b', m.b);
+    animateBar('p', m.p);
+
+    rIcon.textContent = m.icon;
+    rTitle.textContent = m.rTitle;
+    rSub.textContent = m.rSub;
+    rSub.style.color = m.rColor;
+    recPill.style.display = m.showRec ? 'inline-block' : 'none';
+
+    const resultCount = entries.length;
+    if (resultCount < MIN_ENTRIES && m.showCnt) {
+        rCounter.textContent = `${resultCount} / 7`;
+        rCounter.style.display = 'block';
+    } else {
+        rCounter.style.display = 'none';
+    }
+
+    renderBeads();
+}
+
+// ============================================================
+// RENDER BEADS
+// ============================================================
+function renderBeads() {
+    while (beadGrid.firstChild) beadGrid.removeChild(beadGrid.firstChild);
+
+    if (entries.length === 0) {
+        emptyLabel.style.display = 'flex';
+        return;
+    }
+    emptyLabel.style.display = 'none';
+
+    const chronological = [...entries].reverse();
+    const windowSize = BEAD_ROWS * BEAD_MAX_COLS;
+    const visible = chronological.slice(-windowSize);
+    const newestIndex = visible.length - 1;
+
+    for (let idx = 0; idx < visible.length; idx++) {
+        const code = visible[idx];
+        const row = idx % BEAD_ROWS;
+        const col = Math.floor(idx / BEAD_ROWS);
+        const isNewest = idx === newestIndex;
+
+        const bead = createBead(code, isNewest);
+        bead.style.gridRow = (row + 1);
+        bead.style.gridColumn = (col + 1);
+        beadGrid.appendChild(bead);
+    }
+}
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function saveEntries() {
+    localStorage.setItem('nexora_entries', JSON.stringify(entries));
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function addEntry(code) {
+    if (!['B','P','T'].includes(code)) return;
+    entries.unshift(code);
+    saveEntries();
+    updateUI();
+}
+function undoEntry() {
+    if (entries.length > 0) { entries.shift(); saveEntries(); updateUI(); }
+}
+function clearEntries() {
+    entries = [];
+    saveEntries();
+    updateUI();
+}
+
+btnP.addEventListener('click', () => addEntry('P'));
+btnB.addEventListener('click', () => addEntry('B'));
+btnUndo.addEventListener('click', undoEntry);
+btnClear.addEventListener('click', clearEntries);
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    switch (e.key.toLowerCase()) {
+        case 'b': addEntry('B'); break;
+        case 'p': addEntry('P'); break;
+        case 't': addEntry('T'); break;
+        case 'backspace': e.preventDefault(); undoEntry(); break;
+    }
+});
+
+// ============================================================
+// DRAGGING (disabled on touch — full screen = no drag needed)
+// ============================================================
+const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+if (!isTouchDevice) {
+    let isDragging = false, dragStartX = 0, dragStartY = 0, windowStartX = 0, windowStartY = 0;
+    dragHandle.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        const rect = winEl.getBoundingClientRect();
+        isDragging = true;
+        dragStartX = e.clientX; dragStartY = e.clientY;
+        windowStartX = rect.left;
+        windowStartY = rect.top;
+        e.preventDefault();
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        // dragging shifts the stage-relative offset
+        const stageRect = stage.getBoundingClientRect();
+        winEl.style.transform = `translate(${e.clientX - dragStartX}px, ${e.clientY - dragStartY}px) scale(1)`;
+    });
+    document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        // snap back to centered after drag
+        winEl.style.transform = `scale(1)`;
+    });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateUI();
+</script>
+
+<!-- Cloudflare Insights Beacon -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"45a606eccca84059b53fcc46a592a23b","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
